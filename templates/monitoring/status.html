@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tire Monitor Status</title>
+    <style>
+
+:root {
+  --bg: #0f172a;       /* Page background */
+  --panel: #111827;    /* Card / panel background */
+  --fg: #e5e7eb;       /* Primary text */
+  --muted: #9ca3af;    /* Secondary text */
+  --accent: #22d3ee;   /* Highlight / info color */
+  --danger: #ef4444;   /* Error color */
+  --warn: #f59e0b;     /* Warning color */
+  --ok: #10b981;       /* Success color */
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+               Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans,
+               Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #0b1220, #1e293b);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.row:hover {
+  border-color: #62c7e0;
+  box-shadow: 0 4px 12px rgba(74, 222, 190, 0.2);
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .thresholds {
+    grid-template-columns: 1fr;
+  }
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 16px 0;
+  background: linear-gradient(135deg, #22d3ee, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 20px 0 12px 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.card {
+  background: linear-gradient(180deg, #0b1220, var(--panel));
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.35);
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg, #0ea5e9, #6366f1, #a855f7);
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.btn {
+  background: #0b1220;
+  color: var(--fg);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 6px 10px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.btn:hover { 
+  filter: brightness(1.1); 
+  border-color: #4a79de;
+  transform: translateY(-1px);
+}
+
+.thresholds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 20px;
+  border: 1px solid #334155;
+  color: var(--muted);
+  background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.alerts {
+  display: grid;
+  gap: 8px;
+}
+
+.alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  transition: all 0.2s ease;
+}
+
+.alert.danger {
+  border-color: #7f1d1d;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
+  color: #fecaca;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+}
+
+.alert.warn {
+  border-color: #7c2d12;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1));
+  color: #fde68a;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+}
+
+/* Colorful chips */
+.chip { 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 6px; 
+  padding: 6px 12px; 
+  border-radius: 999px; 
+  border: 1px solid; 
+  font-weight: 600;
+  min-width: 80px;
+  justify-content: center;
+}
+.chip.ok { 
+  background: linear-gradient(135deg, #10b981, #059669); 
+  border-color: #047857; 
+  color: #ecfdf5; 
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+.chip.low { 
+  background: linear-gradient(135deg, #f59e0b, #d97706); 
+  border-color: #b45309; 
+  color: #fffbeb; 
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+.chip.high { 
+  background: linear-gradient(135deg, #f6513b, #eb2525); 
+  border-color: #1d4ed8; 
+  color: #eff6ff; 
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+.chip.critical { 
+  background: linear-gradient(135deg, #ef4444, #dc2626); 
+  border-color: #b91c1c; 
+  color: #fef2f2; 
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.label {
+  color: var(--muted);
+}
+
+.value {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#slip-threshold {
+    margin-left: 40px;
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">ADAS Monitor</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <a class="btn" href="/vehicles/">Fleet Overview</a>
+          <a class="btn" href="?format=json">View JSON</a>
+        </div>
+      </div>
+      <div class="card">
+        <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span>Vehicle Status —</span>
+          <form method="get" style="display:inline-flex;gap:8px;align-items:center;">
+            <select name="vehicle" onchange="this.form.submit()" style="background:#0b1220;color:var(--fg);border:1px solid #334155;border-radius:8px;padding:6px 8px;">
+              {% if vehicles %}
+                {% for vid in vehicles %}
+                  <option value="{{ vid }}" {% if selected_vehicle == vid %}selected{% endif %}>{{ vid }}</option>
+                {% endfor %}
+              {% else %}
+                <option value="{{ status.vehicle_id }}" selected>{{ status.vehicle_id }}</option>
+              {% endif %}
+            </select>
+            <noscript><button type="submit" style="background:#1f2937;color:var(--fg);border:1px solid #334155;border-radius:8px;padding:6px 10px;">Load</button></noscript>
+          </form>
+        </h1>
+        <div class="thresholds" style="margin-bottom: 12px;">
+          <span class="badge">PSI {{ status.thresholds.pressure_min_psi }}–{{ status.thresholds.pressure_max_psi }}</span>
+          <span class="badge" id="slip-threshold">Slip Δ &gt; {{ status.thresholds.slip_threshold_kmh }} km/h</span>
+        </div>
+        <h2>Tire Pressures (PSI)</h2>
+        <div class="grid" id="pressuresGrid">
+          {% for wheel, psi in status.pressures.items %}
+            <div class="row">
+              <span class="label">{{ wheel }}</span>
+              <span class="chip {% if psi < status.thresholds.pressure_min_psi %}low{% elif psi > status.thresholds.pressure_max_psi %}high{% else %}ok{% endif %}">
+                {{ psi|floatformat:1 }}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <h2>Wheel Speeds (km/h)</h2>
+        <div class="grid" id="speedsGrid">
+          {% for wheel, spd in status.wheel_speeds.items %}
+            <div class="row">
+              <span class="label">{{ wheel }}</span>
+              <span class="chip ok">{{ spd|floatformat:1 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <h2>Alerts</h2>
+        <div class="alerts" id="alertsList">
+          {% if status.alerts %}
+            {% for msg in status.alerts %}
+              <div class="alert danger">{{ msg }}</div>
+            {% endfor %}
+          {% else %}
+            <div class="alert warn muted">No active alerts</div>
+          {% endif %}
+        </div>
+        <div class="footer">
+          Query params: <code>?speeds=50,60,55,50&amp;pressures=32,28,36,33</code>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+

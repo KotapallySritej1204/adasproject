@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleet Overview</title>
+    <style>
+     /* ===== Theme Colors ===== */
+:root {
+  --bg: #0f172a;         /* Page background */
+  --panel: #111827;      /* Table / panel background */
+  --fg: #e5e7eb;         /* Primary text color */
+  --muted: #9ca3af;      /* Muted / secondary text color */
+}
+
+/* ===== Base Styles ===== */
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+               Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans,
+               Helvetica Neue, Arial;
+}
+
+/* ===== Layout Container ===== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* ===== Headings ===== */
+h1 {
+  margin: 0 0 16px 0;
+  font-size: 26px;
+}
+
+/* ===== Buttons ===== */
+a.btn {
+  color: var(--fg);
+  border: 1px solid #334155;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+/* ===== Tables ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #1f2937;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #1f2937;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+tr:last-child td {
+  border-bottom: none; /* Remove bottom border on last row */
+}
+
+/* ===== Utility Classes ===== */
+.muted {
+  color: var(--muted);
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h1>Fleet Overview</h1>
+        <div style="display:flex;gap:8px;">
+          <a class="btn" href="/">Status Page</a>
+          <a class="btn" href="?format=json">View JSON</a>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Created At</th>
+            <th>Pressures (FL/FR/RL/RR)</th>
+            <th>Speeds (FL/FR/RL/RR)</th>
+            <th>Alerts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if fleet %}
+            {% for s in fleet %}
+              <tr>
+                <td><a class="btn" href="/?vehicle={{ s.vehicle_id }}">{{ s.vehicle_id }}</a></td>
+                <td class="muted">{{ s.created_at }}</td>
+                <td>{{ s.pressures.front_left }}/{{ s.pressures.front_right }}/{{ s.pressures.rear_left }}/{{ s.pressures.rear_right }}</td>
+                <td>{{ s.wheel_speeds.front_left }}/{{ s.wheel_speeds.front_right }}/{{ s.wheel_speeds.rear_left }}/{{ s.wheel_speeds.rear_right }}</td>
+                <td>{% if s.alerts %}{{ s.alerts|join:", " }}{% else %}<span class="muted">None</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5" class="muted">No vehicles found</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </body>
+  </html>
+
+
