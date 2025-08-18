@@ -256,7 +256,7 @@ h2 {
           {% for wheel, psi in status.pressures.items %}
             <div class="row">
               <span class="label">{{ wheel }}</span>
-              <span class="chip {% if psi < status.thresholds.pressure_min_psi %}low{% elif psi > status.thresholds.pressure_max_psi %}high{% else %}ok{% endif %}">
+              <span class="chip {% if psi < status.thresholds.pressure_min_psi %}low{% elif psi > status.thresholds.pressure_max_psi %}high{% elif psi < status.thresholds.pressure_min_psi %}low{% elif psi > status.thresholds.pressure_max_psi %}high{% else %}ok{% endif %}">
                 {{ psi|floatformat:1 }}
               </span>
             </div>

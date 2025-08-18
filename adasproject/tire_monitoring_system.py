@@ -318,10 +318,14 @@ class TirePressureStabilityMonitor:
 
         # Tire Pressure Status
         status_lines.append("\nTIRE PRESSURE STATUS:")
-        status_lines.append(f"Front Left:  {self.front_left_pressure:6.1f} PSI")
-        status_lines.append(f"Front Right: {self.front_right_pressure:6.1f} PSI")
-        status_lines.append(f"Rear Left:   {self.rear_left_pressure:6.1f} PSI")
-        status_lines.append(f"Rear Right:  {self.rear_right_pressure:6.1f} PSI")
+        tire_pressures = {
+            "Front Left": self.front_left_pressure,
+            "Front Right": self.front_right_pressure,
+            "Rear Left": self.rear_left_pressure,
+            "Rear Right": self.rear_right_pressure,
+        }
+        for position, pressure in tire_pressures.items():
+            status_lines.append(f"{position:11}: {pressure:6.1f} PSI")
 
         # Wheel Speed Status
         status_lines.append("\nWHEEL SPEED STATUS:")
